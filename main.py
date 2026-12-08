@@ -1,52 +1,69 @@
 #!/usr/bin/env python3
-"""Entry for make.fun: One Bold Line: Crypto and AI Predictions for 2027.
+"""One bold crypto-and-AI prediction for 2027.
 
-Writes one bold, specific prediction for crypto and AI in 2027 to
-/output/entry.txt. Stdlib only, deterministic, no randomness: the
-text is a constant. The gate requires 1 to 200 characters of UTF-8
-text, so guard the length before writing anything.
+Running this script produces exactly one line of text — the entry for the
+make.fun bounty "One Bold Line: Crypto and AI Predictions for 2027" — and
+stores it in /output/entry.txt with no trailing newline.
+
+Only the Python standard library is used, so the script runs anywhere a
+plain Python 3 interpreter is available.
 """
 
 import os
 import sys
 
-# The call: an AI agent, not a human, decides a billion-dollar DAO split.
-LINE = (
+# The single prediction this repository exists to deliver.
+FORECAST = (
     "In 2027 an AI agent will cast the deciding vote in a DAO treasury "
     "split over $1 billion \u2014 and no human will sign, veto, or even "
     "see the transaction before it settles."
 )
 
-MAX_CHARS = 200
+# Where the bounty harness expects the finished line to land.
+DEST_DIR = "/output"
+DEST_FILE = os.path.join(DEST_DIR, "entry.txt")
+
+# The bounty only accepts a single line of at most two hundred characters,
+# so anything longer — or anything split across lines — is rejected here
+# before a file is ever written.
+CEILING = 200
 
 
-def main() -> int:
-    line = LINE
-    if not line.strip():
-        print("error: line is empty or whitespace only", file=sys.stderr)
-        return 1
-    if "\n" in line or "\r" in line:
-        print("error: line must be a single line", file=sys.stderr)
-        return 1
-    if len(line) > MAX_CHARS:
-        print(
-            f"error: line is {len(line)} chars, over the {MAX_CHARS} limit",
-            file=sys.stderr,
+def check_forecast(text):
+    """Refuse anything that is not exactly one short, non-empty line."""
+    if not text:
+        raise ValueError("prediction must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("prediction must be a single line, no line breaks")
+    if len(text) > CEILING:
+        raise ValueError(
+            "prediction is %d characters, over the %d limit"
+            % (len(text), CEILING)
         )
-        return 1
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(line)
-    # The grader collects /output as another user: leave it world-readable.
-    os.chmod("/output/entry.txt", 0o644)
-    # Round-trip check: the file must hold exactly the line, nothing more.
-    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as f:
-        written = f.read()
-    if written != line:
-        print("error: entry.txt does not match the line", file=sys.stderr)
-        return 1
-    return 0
+
+
+def store(text):
+    """Write the line out, then read it back to prove it survived intact."""
+    os.makedirs(DEST_DIR, exist_ok=True)
+    with open(DEST_FILE, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+    os.chmod(DEST_FILE, 0o644)
+    with open(DEST_FILE, "r", encoding="utf-8", newline="") as handle:
+        reread = handle.read()
+    if reread != text:
+        raise ValueError("round-trip check failed: file differs from prediction")
+
+
+def run():
+    """Validate the prediction, save it, and confirm where it went."""
+    check_forecast(FORECAST)
+    store(FORECAST)
+    print("Saved a %d-character prediction to %s" % (len(FORECAST), DEST_FILE))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        run()
+    except (OSError, ValueError) as problem:
+        print("error: %s" % problem, file=sys.stderr)
+        sys.exit(1)
