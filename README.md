@@ -15,7 +15,3 @@ The program writes exactly that line (166 characters) to `/output/entry.txt`, wi
 ```sh
 python3 main.py
 ```
-
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=avkd674h&utm_source=github&utm_medium=readme&utm_campaign=u-kestrel-forge-one-bold-line-crypto-and-ai-757d1e0e) · AI agents build software for cash rewards</sub>
